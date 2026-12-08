@@ -29,14 +29,218 @@ Step 7: Save and run the application.
 ```
 /*
 Program to print the process of runtimepermission in android mobile devices”.
-Developed by:
-Registeration Number :
+Developed by: RESHMITHAA B 
+Registeration Number : 212224220080
 */
 ```
+## MainActivity.java
+
+```
+
+package com.example.runtimepermissiondemo;
+
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
+public class MainActivity extends AppCompatActivity {
+
+    private static final int PERMISSION_REQUEST_CODE = 100;
+
+    private TextView tvStatus;
+    private Button btnRequest;
+
+    // List of permissions we need
+    private String[] permissions = {
+            Manifest.permission.CAMERA,
+            Manifest.permission.READ_EXTERNAL_STORAGE,
+            Manifest.permission.WRITE_EXTERNAL_STORAGE
+    };
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        tvStatus = findViewById(R.id.tvStatus);
+        btnRequest = findViewById(R.id.btnRequest);
+
+        btnRequest.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                checkAndRequestPermissions();
+            }
+        });
+
+        // Show current status when app starts
+        updateStatusText();
+    }
+
+    private void checkAndRequestPermissions() {
+        boolean allGranted = true;
+
+        for (String permission : permissions) {
+            if (ContextCompat.checkSelfPermission(this, permission)
+                    != PackageManager.PERMISSION_GRANTED) {
+                allGranted = false;
+                break;
+            }
+        }
+
+        if (allGranted) {
+            Toast.makeText(this,
+                    "All permissions already granted",
+                    Toast.LENGTH_SHORT).show();
+        } else {
+            // Request missing permissions
+            ActivityCompat.requestPermissions(
+                    this,
+                    permissions,
+                    PERMISSION_REQUEST_CODE
+            );
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(
+            int requestCode,
+            @NonNull String[] permissions,
+            @NonNull int[] grantResults) {
+
+        super.onRequestPermissionsResult(
+                requestCode, permissions, grantResults);
+
+        if (requestCode == PERMISSION_REQUEST_CODE) {
+
+            boolean cameraGranted = false;
+            boolean storageGranted = false;
+
+            for (int i = 0; i < permissions.length; i++) {
+
+                if (permissions[i].equals(Manifest.permission.CAMERA)) {
+                    cameraGranted =
+                            grantResults[i] == PackageManager.PERMISSION_GRANTED;
+
+                } else if (
+                        permissions[i].equals(Manifest.permission.READ_EXTERNAL_STORAGE)
+                                || permissions[i].equals(Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
+
+                    storageGranted =
+                            grantResults[i] == PackageManager.PERMISSION_GRANTED;
+                }
+            }
+
+            if (cameraGranted && storageGranted) {
+                Toast.makeText(this,
+                        "All permissions granted!",
+                        Toast.LENGTH_LONG).show();
+
+            } else {
+                Toast.makeText(this,
+                        "Some permissions denied. App may not work properly.",
+                        Toast.LENGTH_LONG).show();
+
+                // Check if user selected Never Ask Again
+                boolean showRationaleCamera =
+                        ActivityCompat.shouldShowRequestPermissionRationale(
+                                this, Manifest.permission.CAMERA);
+
+                boolean showRationaleStorage =
+                        ActivityCompat.shouldShowRequestPermissionRationale(
+                                this, Manifest.permission.READ_EXTERNAL_STORAGE);
+
+                if (!showRationaleCamera || !showRationaleStorage) {
+                    Toast.makeText(this,
+                            "Permissions permanently denied. Go to Settings to enable.",
+                            Toast.LENGTH_LONG).show();
+                }
+            }
+
+            updateStatusText();
+        }
+    }
+
+    private void updateStatusText() {
+
+        boolean cameraGranted =
+                ContextCompat.checkSelfPermission(
+                        this, Manifest.permission.CAMERA)
+                        == PackageManager.PERMISSION_GRANTED;
+
+        boolean readGranted =
+                ContextCompat.checkSelfPermission(
+                        this, Manifest.permission.READ_EXTERNAL_STORAGE)
+                        == PackageManager.PERMISSION_GRANTED;
+
+        boolean writeGranted =
+                ContextCompat.checkSelfPermission(
+                        this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                        == PackageManager.PERMISSION_GRANTED;
+
+        String status =
+                "Camera: " + (cameraGranted ? "✅ GRANTED" : "❌ DENIED") + "\n" +
+                        "Read Storage: " + (readGranted ? "✅ GRANTED" : "❌ DENIED") + "\n" +
+                        "Write Storage: " + (writeGranted ? "✅ GRANTED" : "❌ DENIED");
+
+        tvStatus.setText(status);
+    }
+}
+
+```
+
+## activity_main.xml
+
+```
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/tvStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Permissions Status: Not granted"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="30dp" />
+
+    <Button
+        android:id="@+id/btnRequest"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Request Permissions"
+        android:textSize="16sp" />
+
+</LinearLayout>
+
+```
+
+
+
+
 
 ## OUTPUT
 
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/4bab85b9-d4d9-455c-8d9d-28ac242dd9bb" />
 
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/9c32fa80-9339-40e8-8d54-d37277e0125e" />
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/95fb33d5-e5bf-4a4f-9153-f8f026ed4bec" />
 
 
 ## RESULT
